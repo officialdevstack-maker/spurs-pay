@@ -125,7 +125,11 @@ export async function voidInvoiceAction(id: string) {
 
 export async function createVirtualAccountAction(formData: FormData) {
   const m = await requireMerchant();
-  await createVirtualAccount(m.sub, String(formData.get("label") ?? "").trim());
+  try {
+    await createVirtualAccount(m.sub, String(formData.get("label") ?? "").trim());
+  } catch (e) {
+    redirect(`/dashboard/virtual-accounts?error=${encodeURIComponent((e as Error).message)}`);
+  }
   revalidatePath("/dashboard/virtual-accounts");
 }
 

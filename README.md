@@ -1,5 +1,14 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Virtual account BVN verification
+
+Virtual account creation requires an admin-verified BVN in Spurs Accounts. Configure
+`NODE_ACCOUNTS_API_URL` with the node-accounts API origin and
+`NODE_ACCOUNTS_INTERNAL_SECRET` with the same secret as node-accounts'
+`INTERNAL_SHARED_SECRET`. Keep both values server-side. If the identity service is
+unavailable or the user has not been approved, virtual account creation fails rather
+than sending unverified details to the provider.
+
 ## Getting Started
 
 First, run the development server:

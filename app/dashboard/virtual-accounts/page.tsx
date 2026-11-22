@@ -5,8 +5,13 @@ import { Card, PageHeader } from "@/components/pay-ui";
 import CopyText from "@/components/CopyText";
 import { createVirtualAccountAction } from "../actions";
 
-export default async function VirtualAccountsPage() {
+export default async function VirtualAccountsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
   const user = await requireMerchant();
+  const { error } = await searchParams;
   const accounts = await listVirtualAccounts(user.sub);
 
   return (
@@ -21,6 +26,12 @@ export default async function VirtualAccountsPage() {
           </form>
         }
       />
+
+      {error && (
+        <p role="alert" className="mb-4 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300">
+          {error}
+        </p>
+      )}
 
       {accounts.length === 0 ? (
         <Card className="flex flex-col items-center px-5 py-14 text-center">

@@ -1,7 +1,7 @@
 import { db, virtualAccounts, merchants } from "@/lib/db";
 import { desc, eq } from "drizzle-orm";
 import { randomInt } from "node:crypto";
-import { getUserBvn } from "./accounts-client";
+import { getUserKyc } from "./accounts-client";
 import { resolveProvider } from "./providers";
 import { Mode } from "./mode";
 
@@ -18,12 +18,17 @@ export async function createVirtualAccount(merchantId: string, label: string, mo
     throw new Error(`${provider.name} doesn't support virtual accounts`);
   }
 
-  const bvn = await getUserBvn(merchantId);
+  const kyc = await getUserKyc(merchantId);
+  if (!kyc) {
+    throw new Error("Submit your BVN and wait for admin verification before creating a virtual account.");
+  }
+
   const result = await provider.createVirtualAccount({
     reference: merchantId,
-    customerName: m?.businessName ?? "Merchant",
+    customerName: kyc.fullName,
     customerEmail: m?.email ?? undefined,
-    ...(bvn ? { bvn } : {}),
+    phoneNumber: kyc.phone,
+    bvn: kyc.bvn,
   });
   const [va] = await db
     .insert(virtualAccounts)
